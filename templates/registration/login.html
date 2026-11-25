@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block titre %}Connexion{% endblock %}
+{% block section %}Connexion{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <div class="form-layout">
+        <div class="form-intro">
+            <p class="eyebrow"><span class="eyebrow-line"></span> ESPACE TRANSPORT</p>
+            <h1>Ravi de<br><span>vous revoir.</span></h1>
+            <p>Connectez-vous pour accéder à votre espace TransConnect.</p>
+        </div>
+        <div class="form-card">
+            <h2>Connexion</h2>
+            <form method="post" class="vehicle-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+                {% for field in form %}
+                    <div class="form-field{% if field.errors %} field-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<small class="field-error-message">{{ error }}</small>{% endfor %}
+                    </div>
+                {% endfor %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                <div class="form-actions">
+                    <button class="button button-primary" type="submit">Se connecter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

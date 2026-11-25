@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block titre %}Ma flotte{% endblock %}
+{% block section %}Ma flotte{% endblock %}
+
+{% block contenu %}
+<section class="welcome-row">
+    <div>
+        <p class="eyebrow"><span class="eyebrow-line"></span> VOTRE ESPACE TRANSPORT</p>
+        <h1>Votre flotte,<br><span>en mouvement.</span></h1>
+        <p class="welcome-copy">Retrouvez et gérez tous vos véhicules au même endroit.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'vehicules:create' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+        Ajouter un véhicule
+    </a>
+</section>
+
+<section class="hero-banner" aria-label="Bienvenue sur votre tableau de bord">
+    <img src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&amp;fit=crop&amp;w=1800&amp;q=85" alt="Camion de transport sur une route" class="hero-image">
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+        <span class="hero-tag"><span class="hero-tag-dot"></span> VOTRE FLOTTE EN UN COUP D’ŒIL</span>
+        <h2>Chaque trajet<br>commence ici.</h2>
+        <p>Une flotte bien organisée, c’est la route vers de nouvelles opportunités.</p>
+    </div>
+    <div class="hero-index"><span>01</span><i></i><span>03</span></div>
+</section>
+
+<section class="stats-grid" aria-label="Statistiques de la flotte">
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon stat-icon-dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7zM7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg></span><span class="stat-label">VÉHICULES AU TOTAL</span></div>
+        <strong class="stat-number">{{ total_vehicules }}</strong>
+        <span class="stat-foot">dans votre flotte</span>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon stat-icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span class="stat-label">DISPONIBLES</span></div>
+        <strong class="stat-number">{{ vehicules_disponibles }}</strong>
+        <span class="stat-foot">prêts à prendre la route</span>
+    </article>
+    <article class="stat-card stat-card-capacity">
+        <div class="stat-top"><span class="stat-icon stat-icon-sand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m6-14H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span><span class="stat-label">CAPACITÉ TOTALE</span></div>
+        <strong class="stat-number">{{ capacite_totale }} <small>kg</small></strong>
+        <span class="stat-foot">capacité de chargement</span>
+    </article>
+    <article class="stat-note">
+        <span class="note-sparkle">✳</span>
+        <p>Prêts pour le prochain départ ?</p>
+        <a href="{% url 'vehicules:create' %}">Enregistrer un véhicule <span aria-hidden="true">↗</span></a>
+    </article>
+</section>
+
+<section class="fleet-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> VOTRE PARC</p>
+            <h2>Les véhicules <span>de votre flotte</span></h2>
+        </div>
+        <span class="fleet-count">{{ total_vehicules }} véhicule{{ total_vehicules|pluralize:"s" }}</span>
+    </div>
+
+    <div class="fleet-toolbar">
+        <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+            <input id="fleet-search" type="search" placeholder="Rechercher une immatriculation…" aria-label="Rechercher un véhicule">
+            <kbd>⌘ K</kbd>
+        </label>
+        <div class="filter-group" role="group" aria-label="Filtrer par disponibilité">
+            <button type="button" class="filter-button active" data-filter="all" aria-pressed="true">Tous <span>{{ total_vehicules }}</span></button>
+            <button type="button" class="filter-button" data-filter="available" aria-pressed="false">Disponibles <span>{{ vehicules_disponibles }}</span></button>
+            <button type="button" class="filter-button" data-filter="unavailable" aria-pressed="false">Indisponibles</button>
+        </div>
+    </div>
+
+    <div class="vehicle-grid" id="vehicle-grid">
+        {% for vehicule in vehicules %}
+        <article class="vehicle-card" data-availability="{% if vehicule.disponible %}available{% else %}unavailable{% endif %}" data-search="{{ vehicule.immatriculation|lower }} {{ vehicule.get_type_vehicule_display|lower }} {{ vehicule.entreprise|lower }}">
+            <div class="vehicle-photo-wrap">
+                {% if vehicule.type_vehicule == 'camionnette' %}
+                    <img class="vehicle-photo" src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Camionnette utilitaire">
+                {% elif vehicule.type_vehicule == 'fourgon' %}
+                    <img class="vehicle-photo" src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Fourgon de transport">
+                {% elif vehicule.type_vehicule == 'camion_porteur' %}
+                    <img class="vehicle-photo" src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Camion porteur">
+                {% else %}
+                    <img class="vehicle-photo" src="https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Semi-remorque">
+                {% endif %}
+                <span class="availability-badge {% if not vehicule.disponible %}badge-busy{% endif %}">
+                    <span></span>{% if vehicule.disponible %}Disponible{% else %}Indisponible{% endif %}
+                </span>
+                <span class="vehicle-type-chip">{{ vehicule.get_type_vehicule_display }}</span>
+            </div>
+            <div class="vehicle-details">
+                <div class="vehicle-title-row">
+                    <div><span class="detail-caption">IMMATRICULATION</span><h3>{{ vehicule.immatriculation }}</h3></div>
+                    <span class="vehicle-arrow" aria-hidden="true">↗</span>
+                </div>
+                <div class="vehicle-meta">
+                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m6-14H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>{{ vehicule.capacite_kg }} kg</span>
+                    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6"/></svg>{{ vehicule.entreprise }}</span>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state" id="empty-state">
+            <div class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7zM7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg></div>
+            <h3>Votre flotte attend son premier véhicule</h3>
+            <p>Ajoutez un véhicule pour commencer à organiser vos transports.</p>
+            <a class="button button-primary" href="{% url 'vehicules:create' %}">Ajouter un véhicule <span aria-hidden="true">↗</span></a>
+        </div>
+        {% endfor %}
+    </div>
+    <p class="no-results" id="no-results" hidden>Aucun véhicule ne correspond à votre recherche.</p>
+</section>
+{% endblock %}

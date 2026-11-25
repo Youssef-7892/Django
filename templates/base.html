@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>{% block titre %}Accueil{% endblock %} · TransConnect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vehicules/css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="{% url 'vehicules:list' %}" aria-label="TransConnect, accueil">
+                <span class="brand-mark" aria-hidden="true">T<span>.</span></span>
+                <span class="brand-name">trans<span>connect</span></span>
+            </a>
+            <p class="nav-caption">ESPACE DE TRAVAIL</p>
+            <nav class="main-nav" aria-label="Navigation principale">
+                <a class="nav-link active" href="{% url 'vehicules:list' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9h13v-9M9 19v-5h6v5"/></svg>
+                    <span>Ma flotte</span>
+                </a>
+                <a class="nav-link" href="{% url 'vehicules:create' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+                    <span>Ajouter un véhicule</span>
+                </a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="sidebar-photo" role="img" aria-label="Camion sur une route de montagne"></div>
+                <p>La route est à vous.</p>
+                <span>Gérez votre flotte en un seul endroit.</span>
+            </div>
+            <div class="sidebar-footer"><span class="online-dot"></span> Tous les systèmes sont opérationnels</div>
+        </aside>
+
+        <main class="main-area">
+            <header class="topbar">
+                <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+                <div class="breadcrumb"><span>TransConnect</span><span class="crumb-separator">/</span><strong>{% block section %}Ma flotte{% endblock %}</strong></div>
+                <div class="topbar-right">
+                    <span class="topbar-date" id="today-date"></span>
+                    <span class="avatar" aria-label="Espace équipe">TC</span>
+                </div>
+            </header>
+            <div class="page-content">
+                {% block contenu %}{% endblock %}
+            </div>
+            <footer class="page-footer"><span>© {% now "Y" %} TransConnect</span><span>Le transport, en mouvement.</span></footer>
+        </main>
+    </div>
+    <script src="{% static 'vehicules/js/app.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

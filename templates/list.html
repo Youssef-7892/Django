@@ -1,0 +1,11 @@
+<h1> Liste des Véhicules   </h1>
+<ul>
+    {% for e in vehicules %}
+<li><a> {{ e.immatriculation }}</a><br/>
+<a href="{% url 'vehicules:update' e.id %}">Update</a>
+<hr/>
+</li>
+{% empty %}
+<p>No content</p>
+    {% endfor %}
+</ul>

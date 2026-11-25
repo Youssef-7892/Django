@@ -1,0 +1,29 @@
+"""
+URL configuration for myProject project.
+"""
+from django.contrib import admin
+from django.urls import path,include
+from .health_check import health_check_view
+from .views import homePage, homePageWithNAme
+# Surcharge de get_urls() sur le site admin conformément aux exigences du workshop
+default_admin_get_urls = admin.site.get_urls
+
+def get_custom_admin_urls():
+    custom_urls = [
+        path('health-check/', admin.site.admin_view(health_check_view), name='health_check'),
+    ]
+    return custom_urls + default_admin_get_urls()
+
+admin.site.get_urls = get_custom_admin_urls
+
+urlpatterns = [
+    path('users/',include("django.contrib.auth.urls")),
+    path("", homePage, name="home"),
+    path("home/<str:name>", homePageWithNAme),
+    path("admin/", admin.site.urls),
+    path("entreprises/", include("EntrepriseApp.urls")),
+    path("utilisateurs/", include("EntrepriseApp.user_urls")),
+    path("expeditions/", include("ExpeditionApp.urls")),
+    path("offres/", include("OffreApp.urls")),
+    path("vehicules/", include("VehiculeApp.urls")),
+]
