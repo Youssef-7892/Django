@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titre %}Créer un compte{% endblock %}
+{% block section %}Inscription{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <div class="form-layout">
+        <div class="form-intro">
+            <p class="eyebrow"><span class="eyebrow-line"></span> REJOIGNEZ TRANSCONNECT</p>
+            <h1>Votre route<br><span>commence ici.</span></h1>
+            <p>Créez un compte, puis enregistrez votre entreprise pour accéder à votre espace.</p>
+        </div>
+        <div class="form-card">
+            <h2>Créer un compte</h2>
+            <form method="post" class="vehicle-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                {% for field in form %}
+                    <div class="form-field{% if field.errors %} field-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark"> *</span>{% endif %}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<small class="field-error-message">{{ error }}</small>{% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="form-actions">
+                    <a class="button button-quiet" href="{% url 'login' %}">J’ai déjà un compte</a>
+                    <button class="button button-primary" type="submit">Créer mon compte</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

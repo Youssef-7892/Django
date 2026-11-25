@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titre %}Supprimer l’expédition{% endblock %}
+{% block section %}Suppression{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <div class="form-card">
+        <h1>Supprimer {{ expedition.reference }} ?</h1>
+        <p>Cette action supprimera également les offres liées à cette expédition.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <a class="button button-quiet" href="{% url 'expeditions:detail' expedition.reference %}">Annuler</a>
+                <button class="button button-primary" type="submit">Confirmer la suppression</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

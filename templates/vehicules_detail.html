@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ vehicule.immatriculation }}{% endblock %}
+{% block section %}Véhicule{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <a class="back-link" href="{% url 'vehicules:list' %}">← Retour à ma flotte</a>
+    <div class="form-card">
+        <p class="eyebrow"><span class="eyebrow-line"></span> {{ vehicule.get_type_vehicule_display }}</p>
+        <h1>{{ vehicule.immatriculation }}</h1>
+        <p>Capacité : {{ vehicule.capacite_kg }} kg</p>
+        <p>État : {% if vehicule.disponible %}Disponible{% else %}Indisponible{% endif %}</p>
+        <p>Entreprise : <a href="{% url 'entreprises:detail' vehicule.entreprise.pk %}">{{ vehicule.entreprise.raison_social }}</a></p>
+        {% if user.is_authenticated and user == vehicule.entreprise.gerant %}
+            <div class="form-actions">
+                <a class="button button-quiet" href="{% url 'vehicules:modifier' vehicule.pk %}">Modifier</a>
+                <a class="button button-quiet" href="{% url 'vehicules:supprimer' vehicule.pk %}">Supprimer</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

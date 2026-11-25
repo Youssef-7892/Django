@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titre %}{% if object %}Modifier l’expédition{% else %}Publier une expédition{% endif %}{% endblock %}
+{% block section %}Expédition{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <a class="back-link" href="{% url 'expeditions:liste' %}">← Retour aux expéditions</a>
+    <div class="form-layout">
+        <div class="form-intro">
+            <p class="eyebrow"><span class="eyebrow-line"></span> NOUVEAU TRAJET</p>
+            <h1>Publiez votre<br><span>expédition.</span></h1>
+            <p>Les transporteurs pourront consulter votre demande et vous proposer une offre.</p>
+        </div>
+        <div class="form-card">
+            <h2>Informations du transport</h2>
+            <form method="post" class="vehicle-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                {% for field in form %}
+                    <div class="form-field{% if field.errors %} field-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark"> *</span>{% endif %}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<small class="field-error-message">{{ error }}</small>{% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="form-actions">
+                    <a class="button button-quiet" href="{% url 'expeditions:liste' %}">Annuler</a>
+                    <button class="button button-primary" type="submit">Enregistrer l’expédition</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

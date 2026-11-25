@@ -14,15 +14,17 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from myProject.admin_site import transconnect_admin_site
+
 urlpatterns = [
-    path("", RedirectView.as_view(pattern_name="vehicules:list"), name="home"),
-    path("home/<str:name>", RedirectView.as_view(url="/vehicules/list/"), name="home_with_name"),
-    path("users/", include("django.contrib.auth.urls")),
-    path("admin/", admin.site.urls),
+    path("", RedirectView.as_view(pattern_name="expeditions:liste"), name="home"),
+    path("home/<str:name>", RedirectView.as_view(url="/expeditions/"), name="home_with_name"),
+    path("comptes/", include("django.contrib.auth.urls")),
+    path("users/", include(("django.contrib.auth.urls", "users"), namespace="users")),
+    path("admin/", transconnect_admin_site.urls),
     path("entreprises/", include("EntreprisesApp.urls", namespace="entreprises")),
     path("utilisateurs/", include("EntreprisesApp.user_urls", namespace="utilisateurs")),
     path("expeditions/", include("ExpeditionsApp.urls", namespace="expeditions")),

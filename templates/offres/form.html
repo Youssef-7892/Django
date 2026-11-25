@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block titre %}{% if object %}Modifier l’offre{% else %}Proposer une offre{% endif %}{% endblock %}
+{% block section %}Offre de transport{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <a class="back-link" href="{% url 'expeditions:liste' %}">← Retour aux expéditions</a>
+    <div class="form-layout">
+        <div class="form-intro">
+            <p class="eyebrow"><span class="eyebrow-line"></span> UNE NOUVELLE OPPORTUNITÉ</p>
+            <h1>Proposez<br><span>votre trajet.</span></h1>
+            <p>Votre offre sera transmise au chargeur de l’expédition.</p>
+        </div>
+        <div class="form-card">
+            <h2>Conditions de votre offre</h2>
+            <form method="post" class="vehicle-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                {% for field in form %}
+                    <div class="form-field{% if field.errors %} field-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark"> *</span>{% endif %}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<small class="field-error-message">{{ error }}</small>{% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="form-actions">
+                    <a class="button button-quiet" href="{% url 'expeditions:liste' %}">Annuler</a>
+                    <button class="button button-primary" type="submit">Envoyer l’offre</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

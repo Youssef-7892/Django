@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block titre %}Offres{% endblock %}
+{% block section %}Offres de transport{% endblock %}
+
+{% block contenu %}
+<section class="fleet-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> PROPOSITIONS DE TRANSPORT</p>
+            <h1>Les offres</h1>
+        </div>
+        {% if user.is_authenticated and user.entreprise.type_entreprise == "transporteur" %}
+            <a class="button button-primary" href="{% url 'offres:ajouter' %}">Proposer une offre</a>
+        {% endif %}
+    </div>
+    <div class="vehicle-grid">
+        {% for offre in offres %}
+            <article class="vehicle-card">
+                <div class="vehicle-details">
+                    <span class="detail-caption">{{ offre.get_statut_display }} · {{ offre.date_proposition|date:"d/m/Y" }}</span>
+                    <h2><a href="{% url 'offres:detail' offre.pk %}">{{ offre.expedition.ville_depart }} → {{ offre.expedition.ville_arrivee }}</a></h2>
+                    <p>{{ offre.transporteur.raison_social }} · {{ offre.prix|floatformat:2 }} €</p>
+                    <p>Véhicule {{ offre.vehicule.immatriculation }} · {{ offre.delai_jours }} jour{{ offre.delai_jours|pluralize }}</p>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state"><h2>Aucune offre disponible</h2><p>Les propositions de transport apparaîtront ici.</p></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

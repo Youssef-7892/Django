@@ -1,0 +1,34 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>{{ title }}</h1>
+    <div class="module">
+        <p><strong>{{ total_anomalies }}</strong> anomalie(s) détectée(s) sur les contrôles ci-dessous.</p>
+        <p>Ces contrôles sont des signaux opérationnels; les données ne sont pas modifiées.</p>
+    </div>
+    {% for check in checks %}
+        <div class="module">
+            <h2>{{ check.title }} — {{ check.count }}</h2>
+            <p>{{ check.description }}</p>
+            {% if check.items %}
+                <ul>
+                    {% for item in check.items %}
+                        <li>
+                            {% if item.expedition__reference %}
+                                {{ item.expedition__reference }} — {{ item.transporteur__raison_social }} ({{ item.nombre }} offres)
+                            {% else %}
+                                {{ item }}
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Aucune anomalie détectée.</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

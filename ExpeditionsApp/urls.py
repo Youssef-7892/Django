@@ -1,17 +1,23 @@
 from django.urls import path
-from django.views.generic import RedirectView
+
+from . import views
 
 app_name = "expeditions"
 
 urlpatterns = [
+    path("", views.ExpeditionListView.as_view(), name="liste"),
+    path("", views.ExpeditionListView.as_view(), name="list"),
+    path("ajouter/", views.ExpeditionCreateView.as_view(), name="ajouter"),
+    path("create/", views.ExpeditionCreateView.as_view(), name="create"),
     path(
-        "",
-        RedirectView.as_view(pattern_name="admin:ExpeditionsApp_expedition_changelist"),
-        name="list",
+        "<str:reference>/modifier/",
+        views.ExpeditionUpdateView.as_view(),
+        name="modifier",
     ),
     path(
-        "create/",
-        RedirectView.as_view(pattern_name="admin:ExpeditionsApp_expedition_add"),
-        name="create",
+        "<str:reference>/supprimer/",
+        views.ExpeditionDeleteView.as_view(),
+        name="supprimer",
     ),
+    path("<str:reference>/", views.ExpeditionDetailView.as_view(), name="detail"),
 ]

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titre %}Détail de l’offre{% endblock %}
+{% block section %}Offre{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <a class="back-link" href="{% url 'offres:liste' %}">← Retour aux offres</a>
+    <div class="form-card">
+        <p class="eyebrow"><span class="eyebrow-line"></span> {{ offre.get_statut_display }}</p>
+        <h1>{{ offre.expedition.ville_depart }} → {{ offre.expedition.ville_arrivee }}</h1>
+        <p>Transporteur : <a href="{% url 'entreprises:detail' offre.transporteur.pk %}">{{ offre.transporteur.raison_social }}</a></p>
+        <p>Véhicule : <a href="{% url 'vehicules:detail' offre.vehicule.pk %}">{{ offre.vehicule.immatriculation }}</a> — {{ offre.vehicule.get_type_vehicule_display }}</p>
+        <p>Prix : {{ offre.prix|floatformat:2 }} € · Délai : {{ offre.delai_jours }} jour{{ offre.delai_jours|pluralize }}</p>
+        <p>Proposée le {{ offre.date_proposition|date:"d/m/Y" }}</p>
+        {% if user.is_authenticated and user == offre.transporteur.gerant and offre.statut == "proposee" %}
+            <div class="form-actions">
+                <a class="button button-quiet" href="{% url 'offres:modifier' offre.pk %}">Modifier l’offre</a>
+                <a class="button button-quiet" href="{% url 'offres:supprimer' offre.pk %}">Retirer l’offre</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

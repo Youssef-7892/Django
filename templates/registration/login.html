@@ -27,6 +27,7 @@
                 {% endfor %}
                 {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                 <div class="form-actions">
+                    <a class="button button-quiet" href="{% url 'utilisateurs:inscription' %}">Créer un compte</a>
                     <button class="button button-primary" type="submit">Se connecter</button>
                 </div>
             </form>

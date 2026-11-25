@@ -6,7 +6,7 @@ from django.utils import timezone
 def email_validate(value):
     if not value:
         raise ValidationError("Email est obligatoire")
-    if not value.endswith("@gmail.com"):
+    if value.rsplit("@", 1)[-1].lower() != "gmail.com":
         raise ValidationError("Seuls les emails appartenant au domaine gmail.com sont acceptés")
 
 matricule_fiscal_validator=RegexValidator(

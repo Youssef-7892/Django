@@ -15,20 +15,56 @@
 <body>
     <div class="app-shell">
         <aside class="sidebar" id="sidebar">
-            <a class="brand" href="{% url 'vehicules:list' %}" aria-label="TransConnect, accueil">
+            <a class="brand" href="{% url 'expeditions:liste' %}" aria-label="TransConnect, accueil">
                 <span class="brand-mark" aria-hidden="true">T<span>.</span></span>
                 <span class="brand-name">trans<span>connect</span></span>
             </a>
-            <p class="nav-caption">ESPACE DE TRAVAIL</p>
+            {% if user.is_authenticated %}
+                <p class="nav-caption">ESPACE DE TRAVAIL</p>
+            {% else %}
+                <p class="nav-caption">VOTRE COMPTE</p>
+            {% endif %}
             <nav class="main-nav" aria-label="Navigation principale">
-                <a class="nav-link active" href="{% url 'vehicules:list' %}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9h13v-9M9 19v-5h6v5"/></svg>
-                    <span>Ma flotte</span>
-                </a>
-                <a class="nav-link" href="{% url 'vehicules:create' %}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
-                    <span>Ajouter un véhicule</span>
-                </a>
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'expeditions:liste' %}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9h13v-9M9 19v-5h6v5"/></svg>
+                        <span>Expéditions</span>
+                    </a>
+                    <a class="nav-link" href="{% url 'entreprises:liste' %}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/></svg>
+                        <span>Entreprises</span>
+                    </a>
+                    <a class="nav-link" href="{% url 'vehicules:list' %}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13V6h11v10H3zM14 10h4l3 4v2h-7zM7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM18 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>
+                        <span>Véhicules</span>
+                    </a>
+                    <a class="nav-link" href="{% url 'offres:liste' %}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h5M9 12h6M9 16h6"/></svg>
+                        <span>Offres</span>
+                    </a>
+                    {% if user.entreprise %}
+                        <a class="nav-link" href="{% url 'entreprises:detail' user.entreprise.pk %}"><span>Mon entreprise</span></a>
+                    {% endif %}
+                    {% if user.entreprise.type_entreprise == "transporteur" %}
+                        <a class="nav-link" href="{% url 'vehicules:create' %}"><span>Ajouter un véhicule</span></a>
+                        <a class="nav-link" href="{% url 'offres:ajouter' %}"><span>Proposer une offre</span></a>
+                    {% elif user.entreprise.type_entreprise == "chargeur" %}
+                        <a class="nav-link" href="{% url 'expeditions:ajouter' %}"><span>Publier une expédition</span></a>
+                    {% else %}
+                        <a class="nav-link" href="{% url 'entreprises:ajouter' %}"><span>Créer mon entreprise</span></a>
+                    {% endif %}
+                    {% if user.is_staff %}
+                        <a class="nav-link" href="{% url 'admin:index' %}"><span>Administration</span></a>
+                    {% endif %}
+                    <span class="nav-link">Connecté : {{ user.username }}</span>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-link" type="submit">Se déconnecter</button>
+                    </form>
+                {% else %}
+                    <a class="nav-link" href="{% url 'login' %}"><span>Se connecter</span></a>
+                    <a class="nav-link" href="{% url 'utilisateurs:inscription' %}"><span>Créer un compte</span></a>
+                {% endif %}
             </nav>
             <div class="sidebar-bottom">
                 <div class="sidebar-photo" role="img" aria-label="Camion sur une route de montagne"></div>
@@ -50,6 +86,9 @@
                 </div>
             </header>
             <div class="page-content">
+                {% for message in messages %}
+                    <p class="form-errors" role="status">{{ message }}</p>
+                {% endfor %}
                 {% block contenu %}{% endblock %}
             </div>
             <footer class="page-footer"><span>© {% now "Y" %} TransConnect</span><span>Le transport, en mouvement.</span></footer>

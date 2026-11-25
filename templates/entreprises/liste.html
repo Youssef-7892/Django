@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titre %}Entreprises{% endblock %}
+{% block section %}Entreprises{% endblock %}
+
+{% block contenu %}
+<section class="fleet-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> RÉSEAU TRANSCONNECT</p>
+            <h1>Les entreprises</h1>
+        </div>
+        {% if user.is_authenticated and not user.entreprise %}
+            <a class="button button-primary" href="{% url 'entreprises:ajouter' %}">Créer mon entreprise</a>
+        {% endif %}
+    </div>
+    <div class="vehicle-grid">
+        {% for entreprise in entreprises %}
+            <article class="vehicle-card">
+                <div class="vehicle-details">
+                    <span class="detail-caption">{{ entreprise.get_type_entreprise_display }}</span>
+                    <h2><a href="{% url 'entreprises:detail' entreprise.pk %}">{{ entreprise.raison_social }}</a></h2>
+                    <p>{{ entreprise.adresse|truncatewords:18 }}</p>
+                    <span class="field-help">Membre depuis {{ entreprise.created_at|date:"d/m/Y" }}</span>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h2>Aucune entreprise enregistrée</h2>
+                <p>Les entreprises apparaîtront ici après leur inscription.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

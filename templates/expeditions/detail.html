@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ expedition.reference }}{% endblock %}
+{% block section %}Détail de l’expédition{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <a class="back-link" href="{% url 'expeditions:liste' %}">← Retour aux expéditions</a>
+    <div class="form-card">
+        <p class="eyebrow"><span class="eyebrow-line"></span> {{ expedition.reference }} · {{ expedition.get_statut_display }}</p>
+        <h1>{{ expedition.ville_depart }} → {{ expedition.ville_arrivee }}</h1>
+        <p>{{ expedition.description|default:"Aucune description fournie." }}</p>
+        <p>{{ expedition.poids_kg|floatformat:0 }} kg · Livraison souhaitée le {{ expedition.date_souhaitee|date:"d/m/Y" }}</p>
+        <p>Entreprise chargeuse : <a href="{% url 'entreprises:detail' expedition.entreprise.pk %}">{{ expedition.entreprise.raison_social }}</a></p>
+        {% if user.is_authenticated and user == expedition.entreprise.gerant %}
+            <div class="form-actions">
+                <a class="button button-quiet" href="{% url 'expeditions:modifier' expedition.reference %}">Modifier</a>
+                <a class="button button-quiet" href="{% url 'expeditions:supprimer' expedition.reference %}">Supprimer</a>
+            </div>
+        {% elif user.is_authenticated and user.entreprise.type_entreprise == "transporteur" and expedition.statut == "publiee" %}
+            <a class="button button-primary" href="{% url 'offres:ajouter' %}?expedition={{ expedition.pk }}">Proposer une offre</a>
+        {% endif %}
+    </div>
+    <section class="fleet-section">
+        <div class="section-heading"><h2>Offres reçues</h2></div>
+        <div class="vehicle-grid">
+            {% for offre in offres %}
+                <article class="vehicle-card">
+                    <div class="vehicle-details">
+                        <span class="detail-caption">{{ offre.get_statut_display }}</span>
+                        <h3>{{ offre.transporteur.raison_social }}</h3>
+                        <p>{{ offre.prix|floatformat:2 }} € · {{ offre.delai_jours }} jour{{ offre.delai_jours|pluralize }}</p>
+                        <p>{{ offre.vehicule.get_type_vehicule_display }} — {{ offre.vehicule.immatriculation }}</p>
+                        {% if user.is_authenticated and user == expedition.entreprise.gerant and expedition.statut == "publiee" and offre.statut == "proposee" %}
+                            <form method="post" action="{% url 'offres:accepter' offre.pk %}">
+                                {% csrf_token %}
+                                <button class="button button-primary" type="submit">Accepter cette offre</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state"><p>Aucune offre pour le moment.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+</section>
+{% endblock %}

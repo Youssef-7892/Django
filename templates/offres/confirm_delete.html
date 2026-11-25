@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titre %}Retirer l’offre{% endblock %}
+{% block section %}Suppression{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <div class="form-card">
+        <h1>Retirer cette offre ?</h1>
+        <p>{{ offre.expedition.reference }} — {{ offre.prix|floatformat:2 }} €</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <a class="button button-quiet" href="{% url 'offres:detail' offre.pk %}">Annuler</a>
+                <button class="button button-primary" type="submit">Confirmer le retrait</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

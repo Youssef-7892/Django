@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block titre %}Expéditions disponibles{% endblock %}
+{% block section %}Expéditions{% endblock %}
+
+{% block contenu %}
+<section class="fleet-section">
+    <div class="welcome-row">
+        <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> TRANSPORT EN MOUVEMENT</p>
+            <h1>Expéditions <span>disponibles</span></h1>
+            <p class="welcome-copy">Trouvez le prochain trajet à prendre en charge.</p>
+        </div>
+        {% if user.is_authenticated and user.entreprise.type_entreprise == "chargeur" %}
+            <a class="button button-primary" href="{% url 'expeditions:ajouter' %}">Publier une expédition</a>
+        {% endif %}
+    </div>
+    <div class="vehicle-grid">
+        {% for expedition in expeditions %}
+            <article class="vehicle-card">
+                <div class="vehicle-details">
+                    <span class="detail-caption">{{ expedition.reference }} · {{ expedition.date_souhaitee|date:"d/m/Y" }}</span>
+                    <h2><a href="{% url 'expeditions:detail' expedition.reference %}">{{ expedition.ville_depart }} → {{ expedition.ville_arrivee }}</a></h2>
+                    <p>{{ expedition.poids_kg|floatformat:0 }} kg · {{ expedition.entreprise.raison_social }}</p>
+                    <p>{{ expedition.description|default:"Aucune description fournie."|truncatewords:20 }}</p>
+                    <span class="field-help">Publiée le {{ expedition.created_at|date:"d/m/Y" }}</span>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h2>Aucune expédition publiée</h2>
+                <p>Revenez plus tard pour découvrir les nouveaux trajets.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

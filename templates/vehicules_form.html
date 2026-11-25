@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block titre %}Ajouter un véhicule{% endblock %}
-{% block section %}Ajouter un véhicule{% endblock %}
+{% block titre %}{{ page_title|default:"Ajouter un véhicule" }}{% endblock %}
+{% block section %}{{ page_title|default:"Ajouter un véhicule" }}{% endblock %}
 
 {% block contenu %}
 <section class="form-page">
@@ -9,14 +9,14 @@
     <div class="form-layout">
         <div class="form-intro">
             <p class="eyebrow"><span class="eyebrow-line"></span> AGRANDISSEZ VOTRE FLOTTE</p>
-            <h1>Un nouveau<br><span>départ.</span></h1>
+            <h1>{% if object %}Mettez à jour<br><span>votre flotte.</span>{% else %}Un nouveau<br><span>départ.</span>{% endif %}</h1>
             <p>Renseignez les informations de votre véhicule pour l’ajouter à votre espace transport.</p>
             <div class="form-photo" role="img" aria-label="Camion moderne prêt à partir"></div>
             <div class="form-photo-caption"><span class="online-dot"></span> Votre prochaine aventure commence ici.</div>
         </div>
         <div class="form-card">
-            <div class="form-card-heading"><span class="form-step">NOUVEAU VÉHICULE</span><span class="step-number">01 <i>/ 01</i></span></div>
-            <h2>Informations du véhicule</h2>
+            <div class="form-card-heading"><span class="form-step">{% if object %}MODIFICATION{% else %}NOUVEAU VÉHICULE{% endif %}</span><span class="step-number">01 <i>/ 01</i></span></div>
+            <h2>{% if object %}Modifier le véhicule{% else %}Informations du véhicule{% endif %}</h2>
             <p class="form-hint">Les champs marqués d’un astérisque sont obligatoires.</p>
             <form method="post" class="vehicle-form">
                 {% csrf_token %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titre %}{% if object %}Modifier l’entreprise{% else %}Créer mon entreprise{% endif %}{% endblock %}
+{% block section %}Entreprise{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <a class="back-link" href="{% url 'entreprises:liste' %}">← Retour aux entreprises</a>
+    <div class="form-layout">
+        <div class="form-intro">
+            <p class="eyebrow"><span class="eyebrow-line"></span> VOTRE ESPACE PROFESSIONNEL</p>
+            <h1>Présentez<br><span>votre entreprise.</span></h1>
+            <p>Votre entreprise sera rattachée au compte actuellement connecté.</p>
+        </div>
+        <div class="form-card">
+            <h2>{% if object %}Modifier les informations{% else %}Informations de l’entreprise{% endif %}</h2>
+            <form method="post" class="vehicle-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                {% for field in form %}
+                    <div class="form-field{% if field.errors %} field-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark"> *</span>{% endif %}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<small class="field-error-message">{{ error }}</small>{% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="form-actions">
+                    <a class="button button-quiet" href="{% url 'entreprises:liste' %}">Annuler</a>
+                    <button class="button button-primary" type="submit">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

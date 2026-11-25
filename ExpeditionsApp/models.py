@@ -2,13 +2,20 @@ from django.db import models
 from EntreprisesApp.models import Entreprise
 from django.utils import timezone
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
+from decimal import Decimal
 # Create your models here.
 class Expedition(models.Model):
-    reference=models.CharField(max_length=20,editable=False)
+    reference=models.CharField(max_length=20,editable=False,unique=True)
     date_souhaitee=models.DateField()
     ville_depart=models.CharField(max_length=100)
     ville_arrivee=models.CharField(max_length=100)
-    poids_kg=models.DecimalField(decimal_places=3,max_digits=10)
+    poids_kg=models.DecimalField(
+        decimal_places=3,
+        max_digits=10,
+        validators=[MinValueValidator(Decimal("0.001"), "Le poids doit être supérieur à 0.")],
+    )
+    description=models.TextField(blank=True)
     statut=models.CharField(max_length=100,choices=[
         ('publiee', 'Publiée'),
         ('en_cours', 'En cours'),
@@ -21,6 +28,9 @@ class Expedition(models.Model):
     entreprise=models.ForeignKey(Entreprise,
                                  on_delete=models.CASCADE,
                                  related_name='expeditions')
+    def __str__(self):
+        return self.reference
+
     def clean(self):
         super().clean()
         if self.entreprise_id and self.entreprise.type_entreprise != 'chargeur':

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ entreprise.raison_social }}{% endblock %}
+{% block section %}Entreprise{% endblock %}
+
+{% block contenu %}
+<section class="form-page">
+    <a class="back-link" href="{% url 'entreprises:liste' %}">← Retour aux entreprises</a>
+    <div class="form-card">
+        <p class="eyebrow"><span class="eyebrow-line"></span> {{ entreprise.get_type_entreprise_display }}</p>
+        <h1>{{ entreprise.raison_social }}</h1>
+        <p>{{ entreprise.adresse }}</p>
+        <p>Matricule fiscal : {{ entreprise.matricule_fiscal }}</p>
+        <p>Responsable : {{ entreprise.gerant.get_full_name|default:entreprise.gerant.username }}</p>
+        {% if user.is_authenticated and user == entreprise.gerant %}
+            <a class="button button-primary" href="{% url 'entreprises:modifier' entreprise.pk %}">Modifier l’entreprise</a>
+        {% endif %}
+        {% if entreprise.type_entreprise == "transporteur" %}
+            <h2>Véhicules</h2>
+            <ul>
+                {% for vehicule in entreprise.vehicules.all %}
+                    <li><a href="{% url 'vehicules:detail' vehicule.pk %}">{{ vehicule.immatriculation }}</a> — {{ vehicule.get_type_vehicule_display }}</li>
+                {% empty %}
+                    <li>Aucun véhicule enregistré.</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

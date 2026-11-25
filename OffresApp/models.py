@@ -2,7 +2,6 @@ from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
-from django.utils import timezone
 from decimal import Decimal
 
 PLAGES_POIDS_PAR_TYPE_VEHICULE = {
@@ -30,7 +29,7 @@ class Offre(models.Model):
     transporteur=models.ForeignKey('EntreprisesApp.Entreprise',on_delete=models.CASCADE,related_name='offres')
     
     def __str__(self):
-        return f"Offre de {self.transporteur.raison_sociale} sur {self.expedition.reference}"
+        return f"Offre de {self.transporteur.raison_social} sur {self.expedition.reference}"
 
     def clean(self):
         super().clean()
@@ -48,6 +47,11 @@ class Offre(models.Model):
             })
 
         
+        if self.pk is None and self.statut != 'proposee':
+            raise ValidationError({
+                'statut': "Une nouvelle offre doit être proposée avant de pouvoir être acceptée."
+            })
+
         if self.pk is None and self.expedition_id and self.expedition.statut != 'publiee':
             raise ValidationError({
                 'expedition': "Cette expédition ne peut plus recevoir de nouvelles offres (statut différent de 'publiee')."
@@ -66,7 +70,7 @@ class Offre(models.Model):
                 })
 
         
-        if self.pk is None and self.vehicule_id and not self.vehicule.disponible:
+        if self.statut == 'proposee' and self.vehicule_id and not self.vehicule.disponible:
             raise ValidationError({
                 'vehicule': "Ce véhicule n'est pas disponible et ne peut pas être proposé sur une nouvelle offre."
             })
@@ -82,6 +86,10 @@ class Offre(models.Model):
                         f"au poids de l'expédition ({poids_kg} kg)."
                     )
                 })
+            if poids_kg > self.vehicule.capacite_kg:
+                raise ValidationError({
+                    'vehicule': "La capacité du véhicule est insuffisante pour cette expédition."
+                })
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -96,10 +104,17 @@ class Offre(models.Model):
 
     def _appliquer_cascade_acceptation(self):
         Expedition = apps.get_model('ExpeditionsApp', 'Expedition')
-        Expedition.objects.filter(pk=self.expedition_id).update(
-            statut='attribuee'
-        )
-        Offre.objects.filter(
+        expedition = Expedition.objects.get(pk=self.expedition_id)
+        expedition.statut = 'attribuee'
+        expedition.save()
+
+        self.vehicule.disponible = False
+        self.vehicule.save()
+
+        autres_offres = Offre.objects.filter(
             expedition_id=self.expedition_id,
             statut='proposee',
-        ).exclude(pk=self.pk).update(statut='refusee', updated_at=timezone.now())
+        ).exclude(pk=self.pk)
+        for offre in autres_offres:
+            offre.statut = 'refusee'
+            offre.save()

@@ -10,10 +10,12 @@
         <h1>Votre flotte,<br><span>en mouvement.</span></h1>
         <p class="welcome-copy">Retrouvez et gérez tous vos véhicules au même endroit.</p>
     </div>
+    {% if user.is_authenticated and user.entreprise.type_entreprise == "transporteur" %}
     <a class="button button-primary" href="{% url 'vehicules:create' %}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
         Ajouter un véhicule
     </a>
+    {% endif %}
 </section>
 
 <section class="hero-banner" aria-label="Bienvenue sur votre tableau de bord">
@@ -92,13 +94,19 @@
             </div>
             <div class="vehicle-details">
                 <div class="vehicle-title-row">
-                    <div><span class="detail-caption">IMMATRICULATION</span><h3>{{ vehicule.immatriculation }}</h3></div>
-                    <span class="vehicle-arrow" aria-hidden="true">↗</span>
+                    <div><span class="detail-caption">IMMATRICULATION</span><h3><a href="{% url 'vehicules:detail' vehicule.pk %}">{{ vehicule.immatriculation }}</a></h3></div>
+                    <a class="vehicle-arrow" href="{% url 'vehicules:detail' vehicule.pk %}" aria-label="Voir le véhicule">↗</a>
                 </div>
                 <div class="vehicle-meta">
                     <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m6-14H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>{{ vehicule.capacite_kg }} kg</span>
                     <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6"/></svg>{{ vehicule.entreprise }}</span>
                 </div>
+                {% if user.is_authenticated and user == vehicule.entreprise.gerant %}
+                    <div class="form-actions">
+                        <a class="button button-quiet" href="{% url 'vehicules:modifier' vehicule.pk %}">Modifier</a>
+                        <a class="button button-quiet" href="{% url 'vehicules:supprimer' vehicule.pk %}">Supprimer</a>
+                    </div>
+                {% endif %}
             </div>
         </article>
         {% empty %}
@@ -106,7 +114,11 @@
             <div class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7zM7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg></div>
             <h3>Votre flotte attend son premier véhicule</h3>
             <p>Ajoutez un véhicule pour commencer à organiser vos transports.</p>
-            <a class="button button-primary" href="{% url 'vehicules:create' %}">Ajouter un véhicule <span aria-hidden="true">↗</span></a>
+            {% if user.is_authenticated and user.entreprise.type_entreprise == "transporteur" %}
+                <a class="button button-primary" href="{% url 'vehicules:create' %}">Ajouter un véhicule <span aria-hidden="true">↗</span></a>
+            {% elif not user.is_authenticated %}
+                <a class="button button-primary" href="{% url 'login' %}">Se connecter <span aria-hidden="true">↗</span></a>
+            {% endif %}
         </div>
         {% endfor %}
     </div>
