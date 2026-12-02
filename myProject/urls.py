@@ -16,8 +16,21 @@ Including another URLconf
 """
 from django.urls import include, path
 from django.views.generic import RedirectView
+from rest_framework.authtoken.views import obtain_auth_token
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from EntreprisesApp.api_views import EntrepriseViewSet
+from ExpeditionsApp.api_views import ExpeditionViewSet
+from OffresApp.api_views import OffreViewSet
+from VehiculesApp.api_views import VehiculeViewSet
 from myProject.admin_site import transconnect_admin_site
+
+router = DefaultRouter()
+router.register("expeditions", ExpeditionViewSet)
+router.register("vehicules", VehiculeViewSet)
+router.register("offres", OffreViewSet)
+router.register("entreprises", EntrepriseViewSet)
 
 urlpatterns = [
     path("", RedirectView.as_view(pattern_name="expeditions:liste"), name="home"),
@@ -30,4 +43,13 @@ urlpatterns = [
     path("expeditions/", include("ExpeditionsApp.urls", namespace="expeditions")),
     path("offres/", include("OffresApp.urls", namespace="offres")),
     path("vehicules/", include("VehiculesApp.urls", namespace="vehicules")),
+    path("api/", include(router.urls)),
+    path("api/auth/token/", obtain_auth_token, name="api_token_auth"),
+    path("api/auth/jwt/", TokenObtainPairView.as_view(), name="api_jwt_obtain_pair"),
+    path(
+        "api/auth/jwt/refresh/",
+        TokenRefreshView.as_view(),
+        name="api_jwt_refresh",
+    ),
+    path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
 ]
